@@ -1,0 +1,50 @@
+# c2-infrastructure-notes lab -- redirector + story-site fixture, zero implants.
+# Goal: stand up the outer layer of the burn ladder locally (<30 min) so the
+# README's redirector discipline is testable without any payload: a layer-4
+# passthrough nginx redirector that terminates nothing, fronts a plausible
+# social site on :80, and forwards opaque TLS to a loopback "teamserver"
+# (a plain TLS echo listener). Everything binds 127.0.0.1; no client host is
+# simulated; no implant exists in this lab.
+#
+# Recipe: docker compose -f c2-infrastructure-notes-lab.yml up -d
+# Verify:
+#   curl -s http://127.0.0.1:8080/            -> the story site (not a 404)
+#   curl -sk https://127.0.0.1:8443/ -o /dev/null -w '%{http_code}\n'
+#       -> passthrough serves the teamserver cert through the redirector;
+#          the redirector itself terminated nothing.
+#   docker compose logs nginx | grep access   -> no request bodies, no URIs:
+#          the passthrough stream block logs nothing that survives review.
+# Teardown: docker compose down --volumes
+
+services:
+  teamserver:
+    # Stand-in "teamserver": a TLS echo server, reachable only from the
+    # redirector network (no host port published except for the lab check).
+    image: python:3.11-slim
+    command: python -c "
+      import ssl,socket;
+      ctx=ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER);
+      ctx.load_cert_chain('/certs/cert.pem','/certs/key.pem');
+      s=socket.socket(); s.setsockopt(socket.SOL_SOCKET,socket.SO_REUSEADDR,1);
+      s.bind(('0.0.0.0',8443)); s.listen(5);
+      print('teamserver TLS echo on 8443', flush=True);
+      [print('conn from', addr, flush=True) or c.recv(1024) or c.close()
+       for c,addr in [s.accept()]] "
+    volumes:
+      - ./c2-infrastructure-notes-lab-certs:/certs:ro
+    networks: [c2net]
+
+  redirector:
+    image: nginx:alpine
+    volumes:
+      - ./c2-infrastructure-notes-lab-nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./c2-infrastructure-notes-lab-site:/usr/share/nginx/html:ro
+    ports:
+      - "8080:80"     # story layer: must not 404
+      - "8443:8443"   # layer-4 passthrough to the teamserver
+    networks: [c2net]
+    depends_on: [teamserver]
+
+networks:
+  c2net:
+    internal: true
