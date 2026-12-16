@@ -44,7 +44,7 @@ set jitter 20%;
 
 Every line of that profile is an answer to a defender question. The URI and headers must be consistent with the domain's story -- a domain presenting as a WordPress site should carry WordPress-shaped traffic, on WordPress paths, with WordPress-shaped timing. The honest test: if a defender looked at only the flow -- sizes, intervals, TLS fingerprint, URI -- and asked "does this fit the domain it came from," what would they conclude? Mismatches between story and traffic are exactly what hunt programs are built to find.
 
-## The operator decision path: forks that decide whether the plumbing holds
+## The decision points: forks that decide whether the plumbing holds
 
 Fork one, the classic: one infrastructure set for phishing and post-exploitation, or two? The tempting option is one set -- the domains are bought, the redirectors configured, reuse feels efficient. Wrong turn, categorically: phishing infrastructure is designed to be clicked, which means it is designed to be investigated, reported, and burned; post-exploitation infrastructure is designed to persist quietly for weeks. Sharing them means the phishing burn takes the operation's long-term access with it. Fork two comes mid-engagement: a redirector gets flagged, and the tempting option is registering a fresh domain the same night. Wrong turn -- a zero-reputation domain replacing an established one is the loudest DNS event in the estate; the right move is rotating to the pre-warmed spare and logging the burn. Fork three, the volume fork: the client wants proof of exfil capability, and the tempting option is to push a meaningful file through the live channel now. Wrong turn -- egress volume is the one C2 behavior that survives every story-based evasion; the professional version is demonstrating the path with a small, honest artifact (a token file, a screenshot) and writing the volume claim as an engineering certainty rather than a detonation. The pattern across all three forks: the tempting option optimizes the current hour, and infrastructure OPSEC is the discipline of optimizing the whole engagement.
 
@@ -65,7 +65,7 @@ Assume the client's DNS filter or their SOC will block something of yours. Desig
 
 That last row is the point of the whole architecture: the defender's detection value should approach zero as you move toward the core, which means every layer you skip is telemetry you donated.
 
-## Opsec and cost accounting: which component is the loudest
+## Cost accounting: which component is the loudest
 
 Rank the C2 stack by detection exposure, because budget and attention follow the ranking. The quietest layer is the one that never transmits from the client: registration, hosting, and the social site on the redirector -- all of it happens on the attacker's side of the wire. The redirector's passthrough traffic is next: opaque TLS, story-consistent, priced low by design but not free -- flow volume, JA3 fingerprints, and callback cadence all remain. The pricing rule I brief: the detonation is spent whether you like it or not, so spend it on the least valuable foothold; interactive sessions are the most expensive recurring line item, so batch and schedule them; volume events get their own channel so they cannot contaminate the beacon's story. Which step is loudest is answerable in advance from the profile and the plan -- answering it in advance is the difference between a budget and a wish.
 
@@ -85,13 +85,13 @@ C2 infrastructure is not the plumbing behind the operation -- it is the operatio
 
 Run the numbers before deploying: 3 redirectors x 2 providers = 6 failure domains, and a footprint of 6 + 1 = 7 endpoints costs a modest monthly premium -- cheap insurance against one takedown notice ending the campaign. The failure math is blunt: 4 x 3 = 12 provider-region pairs, and losing 1 leaves 11 still routing; a bad takedown week that takes 2 paths still leaves 7 alive, and 7 - 0 = 7 is what you want on the morning of go-live.
 
-## The dialectic: the strongest defense, stated honestly
+## The honest counterargument: the strongest defense, stated honestly
 
 The strongest C2 defense I have operated against: egress filtered by default with TLS-inspecting proxies on the few allowed paths, DNS resolved only through logging resolvers that flag newly registered domains, endpoint telemetry keyed on parent-child process anomalies.
 
 The bypass evolution, each rung priced. Egress filtering dies to the allowed paths: CDN-fronted redirectors with real certificates blend into permitted TLS. DNS monitoring dies to ECH and DoH from the endpoint itself. Beacon interval analysis dies to jitter and sleep masks: the statistical beacon is a legacy artifact. Sinkholing dies to the burn ladder: domains bought a year in advance and aged with parking content, so the new-registration signal never fires. Parent-child analytics die to the implant that spawns nothing and reads commands from a place your telemetry does not parse. Where the defense genuinely holds: against the operator who skipped a rung. Almost every lost operation I have studied was lost to a plumbing shortcut, not a detection breakthrough. The defense holds whenever it forces payment at every layer, because someone always skips paying.
 
-## End-to-end trace: one callback, from implant to teamserver
+## The whole path once: one callback, from implant to teamserver
 
 Follow one artifact: a single HTTPS beacon from a compromised workstation.
 
