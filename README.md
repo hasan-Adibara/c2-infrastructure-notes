@@ -150,13 +150,13 @@ Expected output: four PASS/FAIL story checks against the embedded profile, the 1
 
 **Hasan Adibara** -- Pentest Team Lead (MTN Irancell), Red Team Operations, Web & Network Penetration Testing. PTES / OWASP / MITRE ATT&CK.
 
-## The senior layer
+## The senior view
 
-### Where it breaks at scale
+### When the estate gets big
 Redirector hygiene is the known craft; the senior surface is *infrastructure as an attribution attack surface* — every artifact of the buildout (TLS fingerprints, certificate ordering, the phase correlation between domains, the hosting patterns across operations) is a signature that defenders correlate across time. The senior build is attribution-clean by design: infrastructure generated per-operation, patterns not reused, the infra lifecycle (register, use, burn, document) as disciplined as the operation itself.
 
-### The advanced variant
+### The deeper cut
 Two disciplines past redirectors: *the egress-position design* (where the C2 sits in the target's allowed-traffic model — the CDN-fronted domain that resolves inside the client's category allow-list, the trusted-service domain fronting debate done with 2026 accuracy — because egress reachability is the design constraint that everything else serves), and *the resilience economics* (how much infrastructure redundancy the operation's timeline justifies — every unused backup domain is a correlation artifact waiting to be found; the senior balance is documented, not improvised). The advanced artifact is the infrastructure runbook that a second operator could execute, which is also what makes it auditable.
 
-### The hand-off
+### The neighboring repos
 The OPSEC-ledger discipline that prices all of this is `redteam-operational-notes`; the egress-traffic camouflage pairs with `detection-evasion-research`; the domain infrastructure recon defense-side is `dns-security-assessment`.
